@@ -1,4 +1,5 @@
 import { useState } from "react";
+import StoryFilm from "@/components/StoryFilm";
 import ArteryCanvas from "@/components/ArteryCanvas";
 import { Stethoscope, HeartPulse, ArrowRight, Menu, X, Activity } from "lucide-react";
 import { useMotion } from "@/hooks/useMotion";
@@ -17,14 +18,9 @@ export default function Hero({ onOpenDoc }: { onOpenDoc: (id: string) => void })
   return (
     <header className="relative overflow-hidden">
       {/* ambient artery film behind the hero */}
-      <video
-        src="/videos/hero-artery.mp4"
-        className="absolute inset-0 w-full h-full object-cover opacity-[0.22] pointer-events-none"
-        autoPlay={motion.on}
-        loop
-        muted
-        playsInline
-      />
+      <div className="absolute inset-0 opacity-25">
+        <StoryFilm chapter="hero" />
+      </div>
       <div className="absolute inset-0 bg-gradient-to-b from-[#0a2021]/70 via-transparent to-[#0a2021] pointer-events-none" />
 
       {/* topbar */}
@@ -42,9 +38,9 @@ export default function Hero({ onOpenDoc }: { onOpenDoc: (id: string) => void })
         <div className="flex items-center gap-2.5">
           <button
             onClick={motion.toggle}
-            aria-pressed={!motion.on}
+            aria-pressed={motion.on} aria-label="Motion"
             title={motion.on ? "Pause all motion and video" : "Resume motion and video"}
-            className="font-mono2 text-[10px] tracking-widest text-[#9db8b2] border border-[rgba(157,184,178,0.3)] rounded-full px-3 py-1 flex items-center gap-2 hover:border-[#e3a63b] hover:text-[#e3a63b] transition-colors"
+            className="font-mono2 text-[10px] tracking-widest text-[#9db8b2] border border-[rgba(157,184,178,0.3)] rounded-full px-3 py-2 min-h-11 flex items-center gap-2 hover:border-[#e3a63b] hover:text-[#e3a63b] transition-colors"
           >
             <Activity size={11} />
             {motion.on ? "MOTION ON" : "STILL"}
@@ -56,7 +52,7 @@ export default function Hero({ onOpenDoc }: { onOpenDoc: (id: string) => void })
             className="lg:hidden text-[#9db8b2] hover:text-[#e3a63b] p-1"
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
-            aria-label="Open navigation menu"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -122,18 +118,18 @@ export default function Hero({ onOpenDoc }: { onOpenDoc: (id: string) => void })
         {/* living artery — two futures */}
         <div className="mt-10 vz-panel overflow-hidden">
           <div className="flex items-center justify-between px-5 pt-3">
-            <span className="font-mono2 text-[10px] tracking-[0.2em] text-[#6e8b85]">
-              LIVE SUBSTRATE · THE ROAD, THE CARGO, THE WALL
+            <span className="font-mono2 text-xs tracking-widest text-[#9fcecb]">
+              ARTERY CUTAWAY · ILLUSTRATION
             </span>
             <span className="font-mono2 text-[10px] tracking-widest text-[#e3a63b] hidden sm:block">
               plaque is local · forces are distributed
             </span>
           </div>
           <ArteryCanvas className="w-full h-[190px] md:h-[230px] block" />
-          <div className="flex flex-wrap gap-x-6 gap-y-1 px-5 pb-3 font-mono2 text-[9.5px] tracking-widest text-[#4a5d59]">
+          <div className="flex flex-wrap gap-x-6 gap-y-1 px-5 pb-5 text-sm text-[#cbdddb]">
             <span><i className="inline-block w-2 h-2 rounded-full bg-[#e3a63b] mr-1.5" />ApoB cargo — necessary, until retained in the wall</span>
-            <span><i className="inline-block w-2 h-2 rounded-full bg-[#7fd0c4] mr-1.5" />cells — every second, for your whole life</span>
-            <span><i className="inline-block w-2 h-2 rounded-full bg-[#d07070] mr-1.5" />two futures — gradual narrowing, or quiet plaque that disrupts without warning</span>
+            <span><i className="inline-block w-2 h-2 rounded-full bg-[#ff7671] mr-1.5" />Red blood cells</span>
+            <span><i className="inline-block w-2 h-2 rounded-full bg-[#a79ad6] mr-1.5" />Two futures — gradual narrowing, or quiet plaque that disrupts without warning</span>
           </div>
         </div>
 

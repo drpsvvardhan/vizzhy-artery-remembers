@@ -121,7 +121,7 @@ export default function DocPage({ docId }: { docId: string }) {
                       href={`#/story/long/${ch.n}`}
                       className="vz-btn ghost !py-1.5 !px-3.5 text-[12px] flex items-center gap-1.5"
                     >
-                      <Film size={13} /> Watch chapter {ch.n}
+                      <Film size={13} /> Open chapter {ch.n}
                     </a>
                   </div>
                 </div>
