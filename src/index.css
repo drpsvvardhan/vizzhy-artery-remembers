@@ -230,3 +230,7 @@ body {
   transform: none;
   transition: none;
 }
+
+.motion-off { scroll-behavior: auto; }
+.motion-off .lib-card, .motion-off .vz-btn { transition: none; }
+.motion-off .lib-card:hover, .motion-off .vz-btn:hover { transform: none; }

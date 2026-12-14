@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Film, Play, Eye, BookOpen, ArrowRight } from "lucide-react";
+import { Film, Eye, BookOpen, ArrowRight } from "lucide-react";
 import { mainTalk } from "@/data/mainTalk";
 import { longChapters } from "@/data/longTalk";
-import { CHAPTER_VIDEO } from "@/components/Teleprompter";
+import StoryFilm from "@/components/StoryFilm";
 import { DOC_ROUTES } from "@/lib/routing";
-import { useMotion } from "@/hooks/useMotion";
+
 
 type PreviewId = "artery-main" | "artery-long" | "stethoscope" | "ledger-001";
 
@@ -68,7 +68,7 @@ const doors: {
 
 export default function Library() {
   const [selected, setSelected] = useState<PreviewId | null>(null);
-  const motion = useMotion();
+
 
   return (
     <section id="library" className="max-w-6xl mx-auto px-5 py-16 md:py-24">
@@ -204,42 +204,34 @@ export default function Library() {
       <div className="mt-12">
         <div className="flex items-center gap-3 mb-4">
           <Film size={16} className="text-[#e3a63b]" />
-          <span className="vz-tag !text-[#e3a63b]">WHY, as film · one shot per chapter</span>
+          <span className="vz-tag !text-[#e3a63b]">The Artery Remembers · Four chapters</span>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {longChapters.map((c) => (
             <a
               key={c.n}
               href={`#/story/long/${c.n}`}
-              aria-label={`Watch chapter ${c.n}: ${c.title}`}
-              className="poster-sheen lib-card relative rounded-2xl border border-[rgba(157,184,178,0.22)] overflow-hidden p-5 text-left cursor-pointer aspect-[4/5] flex flex-col justify-between"
+              aria-label={`Open chapter ${c.n}: ${c.title}`}
+              className="lib-card relative rounded-2xl border border-[rgba(157,184,178,0.22)] overflow-hidden p-5 text-left cursor-pointer min-h-[285px] flex flex-col justify-between"
             >
-              <video
-                src={CHAPTER_VIDEO[c.n]}
-                className="absolute inset-0 w-full h-full object-cover opacity-60"
-                autoPlay={motion.on}
-                loop
-                muted
-                playsInline
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#0a2021]/60 via-[#0a2021]/20 to-[#0a2021]/85" />
+              <StoryFilm chapter={c.n} />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#031327]/95 via-[#031327]/45 to-[#031327]/90" />
               <div className="relative">
-                <div className="font-mono2 text-[10px] tracking-[0.2em] text-[#9db8b2]">VIDEO {c.n}</div>
+                <div className="font-mono2 text-[10px] tracking-[0.2em] text-[#9db8b2]">CHAPTER {c.n}</div>
                 <div className="font-display text-2xl text-[#f3f6f1] mt-2">{c.title}</div>
                 <p className="text-[#c9d8d3] text-[12.5px] mt-1.5 italic">{c.why}</p>
               </div>
               <div className="relative flex items-center justify-between">
                 <span className="font-mono2 text-[10px] text-[#9db8b2]">{c.span}</span>
                 <span className="w-10 h-10 rounded-full bg-[#e3a63b] flex items-center justify-center">
-                  <Play size={15} className="text-[#0a2021] ml-0.5" fill="currentColor" />
+                  <ArrowRight size={18} className="text-[#0a2021]" />
                 </span>
               </div>
             </a>
           ))}
         </div>
-        <p className="font-mono2 text-[9.5px] tracking-[0.14em] text-[#4a5d59] mt-3">
-          AI-GENERATED TEASER FILMS PLAY LIVE IN EACH POSTER · EACH CHAPTER HAS ITS OWN ADDRESS — SHARE IT,
-          BOOKMARK IT, RETURN TO IT
+        <p className="text-sm text-[#bad2d0] mt-3">
+          Open a chapter to read its full script or play the preview when available.
         </p>
       </div>
     </section>

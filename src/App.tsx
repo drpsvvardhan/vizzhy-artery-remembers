@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Hero from "@/sections/Hero";
 import Library from "@/sections/Library";
 import ConsoleSection from "@/sections/ConsoleSection";
@@ -7,11 +7,32 @@ import LedgerSection from "@/sections/LedgerSection";
 import Footer from "@/sections/Footer";
 import DocPage from "@/components/DocPage";
 import Teleprompter from "@/components/Teleprompter";
-import { MotionProvider } from "@/hooks/useMotion";
+import { MotionCtx, useMotion } from "@/hooks/useMotion";
 import { parseHash, DOC_ROUTES, type Route } from "@/lib/routing";
 import { longChapters } from "@/data/longTalk";
 
+export function MotionProvider({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState<boolean>(
+    () => !(typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  );
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("motion-off", !on);
+    return () => document.documentElement.classList.remove("motion-off");
+  }, [on]);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const changed = (event: MediaQueryListEvent) => setOn(!event.matches);
+    query.addEventListener?.("change", changed);
+    return () => query.removeEventListener?.("change", changed);
+  }, []);
+
+  return <MotionCtx.Provider value={{ on, toggle: () => setOn((v) => !v) }}>{children}</MotionCtx.Provider>;
+}
+
 function Shell() {
+  const motion = useMotion();
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash));
   const savedScroll = useRef(0);
   const prevRoute = useRef<Route>(route);
@@ -35,10 +56,19 @@ function Shell() {
       window.scrollTo(0, 0);
     }
     if (route.scrollTo) {
-      document.getElementById(route.scrollTo)?.scrollIntoView({ behavior: "smooth" });
+      document.getElementById(route.scrollTo)?.scrollIntoView({ behavior: "auto" });
     }
     prevRoute.current = route;
   }, [route]);
+
+  useEffect(() => {
+    if (!route.chapter) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [route.chapter]);
 
   const openDoc = (id: string) => {
     const hash = DOC_ROUTES[id];
@@ -52,18 +82,18 @@ function Shell() {
       {route.doc ? (
         <DocPage docId={route.doc} />
       ) : (
-        <>
-          <Hero onOpenDoc={openDoc} />
-          <Library />
-          <ConsoleSection />
-          <ClocksMap />
-          <LedgerSection />
-          <Footer />
-        </>
+        <div inert={!!chapter} className={chapter ? "invisible" : undefined}>
+          <MotionCtx.Provider value={chapter ? { on: false, toggle: () => {} } : motion}>
+            <Hero onOpenDoc={openDoc} />
+            <Library />
+            <ConsoleSection />
+            <ClocksMap />
+            <LedgerSection />
+            <Footer />
+          </MotionCtx.Provider>
+        </div>
       )}
-      {chapter && (
-        <Teleprompter chapter={chapter} onClose={() => (window.location.hash = "")} />
-      )}
+      {chapter && <Teleprompter key={chapter.n} chapter={chapter} onClose={() => (window.location.hash = "")} />}
     </div>
   );
 }
