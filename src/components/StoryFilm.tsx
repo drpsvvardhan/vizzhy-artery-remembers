@@ -41,14 +41,24 @@ type Props = { chapter: string; player?: boolean };
 // must never disable the full player or the independently timed script.
 export default function StoryFilm({ chapter, player = false }: Props) {
   const { on } = useMotion();
+  const [illustration, setIllustration] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
+  function recover() {
+    setReady(false);
+    if (illustration) setFailed(true);
+    else setIllustration(true);
+  }
+
   useEffect(() => {
     if (failed || ready || !player) return;
-    const timer = window.setTimeout(() => setFailed(true), 15000);
+    const timer = window.setTimeout(() => {
+      if (illustration) setFailed(true);
+      else setIllustration(true);
+    }, 15000);
     return () => window.clearTimeout(timer);
-  }, [failed, ready, player]);
+  }, [failed, ready, player, illustration]);
   useEffect(() => {
     const el = video.current;
     if (!el) return;
@@ -75,7 +85,7 @@ export default function StoryFilm({ chapter, player = false }: Props) {
       observer?.disconnect();
       el.pause();
     };
-  }, [on, player, failed]);
+  }, [on, player, failed, illustration]);
 
   return (
     <div
@@ -89,10 +99,11 @@ export default function StoryFilm({ chapter, player = false }: Props) {
         <Cover chapter={chapter} />
         {!failed && (
           <video
+            key={illustration ? "illustration" : "original"}
             ref={video}
-            src={import.meta.env.BASE_URL + "videos/" + sources[chapter] + ".mp4"}
+            src={import.meta.env.BASE_URL + (illustration ? "biology/" : "videos/") + sources[chapter] + ".mp4"}
             aria-hidden={!player}
-            aria-label={player ? `Chapter ${chapter} teaser` : undefined}
+            aria-label={player ? `Chapter ${chapter} ${illustration ? "biology illustration" : "teaser"}` : undefined}
             className={`absolute inset-0 w-full h-full ${player ? "object-contain" : "object-cover"}`}
             style={{ opacity: ready ? 1 : 0 }}
             loop={!player}
@@ -101,10 +112,7 @@ export default function StoryFilm({ chapter, player = false }: Props) {
             controls={player}
             preload={player || on ? "auto" : "none"}
             onLoadedData={() => setReady(true)}
-            onError={() => {
-              setFailed(true);
-              setReady(false);
-            }}
+            onError={recover}
           />
         )}
         {player && !ready && (
@@ -113,7 +121,7 @@ export default function StoryFilm({ chapter, player = false }: Props) {
               {failed ? "Film unavailable. The script is still available." : "Loading film…"}
             </p>
             {failed && (
-              <button className="vz-btn" onClick={() => setFailed(false)}>
+              <button className="vz-btn" onClick={() => { setIllustration(false); setFailed(false); }}>
                 Retry film
               </button>
             )}
@@ -121,7 +129,7 @@ export default function StoryFilm({ chapter, player = false }: Props) {
         )}
       </div>
       {player && ready && (
-        <p className="py-2 px-4 text-sm text-[#bad2d0]">AI-generated preview · Script controls are separate</p>
+        <p className="py-2 px-4 text-sm text-[#bad2d0]">{illustration ? "Silent biology illustration" : "Chapter preview"} · Script controls are separate</p>
       )}
     </div>
   );
